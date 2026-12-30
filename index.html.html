@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Growth Planner 2027</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f2f5fa;
+  color: #142d50;
+  font-family: Tahoma, Arial, sans-serif;
+  line-height: 1.7;
+}
+header {
+  background: #102744;
+  color: white;
+  padding: 22px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h1,h2,h3,p { margin: 0 0 10px; }
+h1 { font-size: 26px; }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; }
+small { color: #65768c; }
+header small { color: #c4d4eb; }
+nav {
+  display: flex;
+  gap: 8px;
+  overflow: auto;
+  padding: 12px 4%;
+  background: white;
+  border-bottom: 1px solid #dce4ef;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+button,input,textarea,select { font: inherit; }
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 9px 15px;
+  background: #234b7c;
+  color: white;
+  cursor: pointer;
+}
+button.alt,nav button {
+  background: #e8eef7;
+  color: #193b68;
+}
+nav button { white-space: nowrap; }
+nav button.active { background: #193b68; color: white; }
+main { max-width: 1150px; margin: auto; padding: 20px 4% 60px; }
+.card {
+  background: white;
+  border: 1px solid #dce4ef;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 12px #193b6809;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+  gap: 14px;
+}
+.grid .card { margin: 0; }
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-bottom: 1px solid #e5ebf3;
+}
+.hero {
+  background: linear-gradient(125deg,#102744,#315e91);
+  color: white;
+  padding: 24px;
+  border-radius: 22px;
+  margin-bottom: 18px;
+}
+.hero small { color: #d3e1f5; }
+.bar {
+  height: 9px;
+  background: #e2eaf4;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.bar i { display: block; background: #3e78b7; height: 100%; }
+input,textarea,select {
+  border: 1px solid #c8d5e6;
+  background: #fbfcff;
+  color: #142d50;
+  border-radius: 10px;
+  padding: 9px;
+  max-width: 100%;
+}
+textarea { width: 100%; min-height: 120px; resize: vertical; }
+input[type=checkbox] { width: 21px; height: 21px; accent-color: #234b7c; }
+.counter { display: flex; gap: 8px; align-items: center; }
+.counter button { padding: 5px 13px; }
+.num { font-weight: bold; min-width: 35px; text-align: center; }
+.monthgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(105px,1fr));
+  gap: 10px;
+}
+.monthgrid button { min-height: 75px; background: #e7effa; color: #193b68; }
+.garden {
+  min-height: 160px;
+  border-radius: 15px;
+  background: linear-gradient(#c9e4fa 0%,#eaf4ff 58%,#9ab9ac 59%,#769a83 100%);
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 15px;
+  gap: 3px;
+  font-size: 28px;
+}
+.photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(110px,1fr));
+  gap: 10px;
+}
+.photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.note { font-size: 13px; color: #52657e; }
+.field { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.field input { flex: 1; min-width: 100px; }
+.status { font-size: 12px; color: #c5d9f1; }
+.big { font-size: 30px; font-weight: bold; }
+.check { display: flex; gap: 8px; align-items: center; }
+.taskdone { text-decoration: line-through; color: #65768c; }
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  background: #102744;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px #0003;
+  z-index: 99;
+  display: none;
+}
+@media(max-width:600px) {
+  main { padding: 12px; }
+  header { padding: 15px; }
+  h1 { font-size: 21px; }
+  .card,.hero { padding: 14px; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div>
+    <h1>✦ My Growth Planner</h1>
+    <small>2027 • سنة النمو والانضباط</small>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <select id="yearSelect" onchange="switchYear(this.value)" aria-label="السنة">
+      <option value="2026">2026</option>
+      <option value="2027" selected>2027</option>
+      <option value="2028">2028</option>
+    </select>
+    <span class="status" id="status">حفظ تلقائي</span>
+  </div>
+</header>
+
+<nav id="nav"></nav>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+const months = [
+  'يناير','فبراير','مارس','أبريل',
+  'مايو','يونيو','يوليو','أغسطس',
+  'سبتمبر','أكتوبر','نوفمبر','ديسمبر'
+];
+const prayers = ['الفجر','الظهر','العصر','المغرب','العشاء'];
+const goals = {
+  'المالية': ['أشتري آيفون','أستقل مادياً','آخذ الرخصة','أشتري سيارة','أبدأ استثمار','أشتري ذهب كل شهر أو شهرين'],
+  'التجارية': ['يكون عندي مصدر دخل إضافي'],
+  'السوشال ميديا': ['أوصل 1000–5000 متابع في تيك توك','أوصل 1000 متابع في إنستقرام','أصور وايد'],
+  'الصحية': ['أنزل 10 كيلو','أتمرن ولو تمارين بسيطة تقوي لياقتي','أنام 8 ساعات على الأقل','أشرب ماي وآكل أكثر','أوقف القهوة أو أخففها','أطبخ وأتعلم هوايات جديدة'],
+  'الدينية': ['ألتزم بصلاتي وأذكاري','الصلاة الإبراهيمية'],
+  'تطوير الشخصية': ['أتعلم أقول لا','أستمتع بالحياة بروحي','أجرب أشياء جديدة','أوقف العادات السيئة','أشتغل على ثقتي وحضوري','أكتب'],
+  'التعليمية': ['آخذ دورات على الأقل مرة بالشهر','أطور الإنجليزي','أبدأ أتعلم لغة']
+};
+const tabs = [
+  'الرئيسية','اليوم','الأسبوع','الشهر',
+  'الأهداف','الحديقة','اليوميات','الألبومات',
+  'المالية','الإحصائيات','الأرشيف','الإعدادات'
+];
+
+const legacyKey = 'growthPlanner2027_v1';
+let activeYear = '2027';
+let db = makeEmptyDb();
+let archive = {};
+
+function makeEmptyDb() {
+  return {
+    days: {},
+    goals: {},
+    months: {},
+    weeks: {},
+    photos: [],
+    money: [],
+    reminders: [
+      {msg:'ادرسي إنجليزي',time:'17:00',enabled:true},
+      {msg:'اكتبي يومياتك',time:'21:00',enabled:true},
+      {msg:'اشربي ماي',time:'12:00',enabled:true}
+    ],
+    settings: {water:8,ibrahim:100},
+    custom: []
+  };
+}
+
+function openIDB() {
+  return new Promise((res,rej) => {
+    if (!('indexedDB' in window)) return rej(new Error('no idb'));
+    const req = indexedDB.open('GrowthPlannerDB', 1);
+    req.onupgradeneeded = e => {
+      const idb = e.target.result;
+      if (!idb.objectStoreNames.contains('years')) idb.createObjectStore('years');
+    };
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+
+async function idbGet(key) {
+  try {
+    const idb = await openIDB();
+    return await new Promise((res,rej) => {
+      const tx = idb.transaction('years','readonly');
+      const r = tx.objectStore('years').get(key);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  } catch(e) { return null; }
+}
+
+async function idbSet(key, val) {
+  try {
+    const idb = await openIDB();
+    await new Promise((res,rej) => {
+      const tx = idb.transaction('years','readwrite');
+      tx.objectStore('years').put(val, key);
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+  } catch(e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.style.display = 'none', 4000);
+}
+
+async function save() {
+  archive[activeYear] = db;
+  await idbSet('year_' + activeYear, db);
+  try {
+    const light = {...db, photos: []};
+    localStorage.setItem(legacyKey + '_' + activeYear, JSON.stringify(light));
+    if (activeYear === '2027') localStorage.setItem(legacyKey, JSON.stringify(light));
+    document.getElementById('status').textContent = '✓ محفوظ محلياً';
+  } catch(e) {
+    document.getElementById('status').textContent = '✓ IndexedDB';
+  }
+}
+
+async function loadYear(y) {
+  activeYear = String(y);
+  const sel = document.getElementById('yearSelect');
+  if (sel) {
+    if (![...sel.options].some(o => o.value === activeYear)) {
+      const opt = document.createElement('option');
+      opt.value = activeYear; opt.textContent = activeYear;
+      sel.appendChild(opt);
+    }
+    sel.value = activeYear;
+  }
+  let data = await idbGet('year_' + activeYear);
+  if (!data) {
+    try {
+      const raw = localStorage.getItem(legacyKey + '_' + activeYear) || (activeYear === '2027' ? localStorage.getItem(legacyKey) : null);
+      if (raw) data = JSON.parse(raw);
+    } catch(e) {}
+  }
+  db = {...makeEmptyDb(), ...(data || {})};
+  db.reminders = (db.reminders || []).map(r => ({enabled:true, ...r}));
+  archive[activeYear] = db;
+  date = `${activeYear}-01-01`;
+  month = 0;
+  render();
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today = () => iso(new Date());
+
+let date = today().startsWith('2027') ? today() : '2027-01-01';
+let month = Number(date.slice(5,7)) - 1;
+let tab = 'الرئيسية';
+let albumOpen = false;
+
+function day(k=date) {
+  return db.days[k] ??= {
+    water:0, coffee:0, sleep:0, english:0, ibrahim:0,
+    prayers:{}, morning:false, evening:false, exercise:false, meals:false,
+    mood:'', journal:'', tasks:[]
+  };
+}
+function mdata() { return db.months[month] ??= {tasks:[], notes:''}; }
+function wkey() {
+  let d = new Date(date+'T12:00:00');
+  d.setDate(d.getDate()-d.getDay());
+  return iso(d);
+}
+function wdata() { return db.weeks[wkey()] ??= {tasks:[]}; }
+function allGoals() {
+  return Object.entries(goals).flatMap(([cat,items]) => items.map((name,i) => ({cat,name,id:cat+'_'+i}))).concat(db.custom);
+}
+
+function setDay(k,v) { day()[k]=v; save(); render(); }
+function go(t) { tab=t; render(); }
+function setDate(v) {
+  if(!/^\d{4}-\d\d-\d\d$/.test(v)) return;
+  date=v;
+  const y = v.slice(0,4);
+  if (y !== activeYear) { loadYear(y); return; }
+  month=Number(v.slice(5,7))-1;
+  render();
+}
+function setMonth(i) {
+  month=i;
+  date=`${activeYear}-${String(i+1).padStart(2,'0')}-01`;
+  render();
+}
+function switchYear(y) { loadYear(y); }
+
+function bar(n,max) {
+  let p = max ? Math.min(100,Math.max(0,n/max*100)) : 0;
+  return `<div class="bar"><i style="width:${p}%"></i></div>`;
+}
+function count(k,delta) { day()[k]=Math.max(0,Number(day()[k]||0)+delta); save(); render(); }
+function counter(k,label,unit,step=1,target=0) {
+  let v=day()[k]||0;
+  return `
+    <div class="line">
+      <b>${label}</b>
+      <div class="counter">
+        <button class="alt" onclick="count('${k}',-${step})">−</button>
+        <span class="num">${v}</span>
+        <button onclick="count('${k}',${step})">+</button>
+        <small>${unit}</small>
+      </div>
+    </div>
+    ${target ? bar(v,target) : ''}
+  `;
+}
+function check(k,label) {
+  return `<label class="line check"><input type="checkbox" ${day()[k]?'checked':''} onchange="setDay('${k}',this.checked)">${label}</label>`;
+}
+function prayer() {
+  return `
+    <div class="card">
+      <h3>🕌 صلوات اليوم</h3>
+      ${prayers.map(p=>`<label class="line check"><input type="checkbox" ${day().prayers[p]?'checked':''} onchange="day().prayers['${p}']=this.checked;save();render()">${p}</label>`).join('')}
+      <small>${Object.values(day().prayers).filter(Boolean).length} من 5</small>
+    </div>
+  `;
+}
+function daily() {
+  return `
+    <div class="grid">
+      <div class="card">
+        <h3>💧 الماء والصحة</h3>
+        ${counter('water','شرب الماي','أكواب',1,db.settings.water)}
+        ${counter('coffee','القهوة','أكواب')}
+        ${counter('sleep','النوم','ساعات',0.5,8)}
+        ${check('meals','أكلت بشكل كافٍ')}
+        ${check('exercise','تمرنت')}
+      </div>
+      ${prayer()}
+      <div class="card">
+        <h3>🤍 العبادات</h3>
+        ${check('morning','أذكار الصباح')}
+        ${check('evening','أذكار المساء')}
+        ${counter('ibrahim','الصلاة الإبراهيمية','مرة',1,db.settings.ibrahim)}
+      </div>
+      <div class="card">
+        <h3>📚 التعلم</h3>
+        ${counter('english','دراسة الإنجليزي','دقيقة',5,20)}
+      </div>
+    </div>
+  `;
+}
+function dateInput() {
+  return `
+    <div class="field">
+      <label>التاريخ
+        <input type="date" min="${activeYear}-01-01" max="${activeYear}-12-31" value="${date}" onchange="setDate(this.value)">
+      </label>
+    </div>
+  `;
+}
+function arr(s) { return s==='day' ? day().tasks : s==='week' ? wdata().tasks : mdata().tasks; }
+function tasks(scope) {
+  let a=arr(scope);
+  return `
+    <div class="card">
+      <h3>المهام ${scope==='day'?'اليومية':scope==='week'?'الأسبوعية':'الشهرية'}</h3>
+      ${a.map((t,i)=>`
+        <div class="line">
+          <label class="check ${t.done?'taskdone':''}">
+            <input type="checkbox" ${t.done?'checked':''} onchange="taskToggle('${scope}',${i})">${esc(t.text)}
+          </label>
+          <button class="alt" onclick="taskRemove('${scope}',${i})">حذف</button>
+        </div>
+      `).join('')}
+      ${bar(a.filter(t=>t.done).length,a.length)}
+      <form class="field" onsubmit="addTask(event,'${scope}')">
+        <input required placeholder="اكتبي مهمة جديدة" name="task">
+        <button>إضافة</button>
+      </form>
+    </div>
+  `;
+}
+function addTask(e,s) { e.preventDefault(); let v=e.target.task.value.trim(); if(v){ arr(s).push({text:v,done:false}); save(); render(); } }
+function taskToggle(s,i) { arr(s)[i].done=!arr(s)[i].done; save(); render(); }
+function taskRemove(s,i) { if(confirm('حذف المهمة؟')){ arr(s).splice(i,1); save(); render(); } }
+
+function journal() {
+  return `
+    <div class="card">
+      <h3>📓 يومياتي</h3>
+      <p>كيف كان يومي؟ شو صار معي؟</p>
+      <div class="field">
+        ${['😍','😊','😐','😔','😫'].map(m=>`<button class="${day().mood===m?'':'alt'}" onclick="setDay('mood','${m}')">${m}</button>`).join('')}
+      </div>
+      <textarea placeholder="اكتبي يومياتك هنا..." oninput="day().journal=this.value;save()">${esc(day().journal)}</textarea>
+      <small>يحفظ أثناء الكتابة.</small>
+    </div>
+  `;
+}
+
+function garden() {
+  let n=Object.values(db.days).reduce((s,d)=>s+(d.ibrahim||0),0);
+  let flowers=Math.floor(n/10);
+  let trees=Math.floor(n/50);
+  return `
+    <div class="card">
+      <h2>🌷 حديقة الصلاة الإبراهيمية</h2>
+      <p>مجموع السنة: <b>${n}</b> مرة</p>
+      <div class="garden">
+        🌱${'🌷'.repeat(Math.min(35,flowers))}${'🌳'.repeat(Math.min(12,trees))}${n>=100?'🌸':''}
+      </div>
+      <p class="note">كل 10 مرات وردة، وكل 50 شجرة. تتوسع الحديقة مع تقدمك.</p>
+      ${counter('ibrahim','عداد اليوم','مرة',1,db.settings.ibrahim)}
+    </div>
+  `;
+}
+
+function goalPage() {
+  let a=allGoals();
+  return `
+    <div class="card">
+      <h2>🎯 أهداف السنة</h2>
+      ${bar(a.filter(g=>db.goals[g.id]).length,a.length)}
+      <small>${a.filter(g=>db.goals[g.id]).length} من ${a.length} هدف مكتمل</small>
+    </div>
+    ${[...new Set(a.map(g=>g.cat))].map(cat=>`
+      <div class="card">
+        <h3>${esc(cat)}</h3>
+        ${a.filter(g=>g.cat===cat).map(g=>`
+          <label class="line check">
+            <input type="checkbox" ${db.goals[g.id]?'checked':''} onchange="db.goals[${JSON.stringify(g.id).replace(/"/g,'&quot;')}]=this.checked;save();render()">
+            ${esc(g.name)}
+          </label>
+        `).join('')}
+      </div>
+    `).join('')}
+  `;
+}
+
+function albums() {
+  return `
+    <div class="card">
+      <h2>📸 ألبومات ${activeYear}</h2>
+      <div class="monthgrid">
+        ${months.map((m,i)=>`
+          <button onclick="month=${i};albumOpen=true;render()">
+            ${m}<br><small>${db.photos.filter(p=>p.month===i).length} صورة</small>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    ${albumOpen?`
+      <div class="card">
+        <h2>ألبوم ${months[month]}</h2>
+        <input type="file" accept="image/*" multiple onchange="addPhotos(this)">
+        <p class="note">الصور محفوظة في IndexedDB على هذا الجهاز. صدّري نسخة احتياطية باستمرار.</p>
+        <div class="photos">
+          ${db.photos.map((p,i)=>p.month===month?`
+            <div class="photo">
+              <img src="${esc(p.src)}" alt="ذكرى">
+              <small>${esc(p.date)}</small>
+              <button class="alt" onclick="removePhoto(${i})">حذف</button>
+            </div>
+          `:'').join('')}
+        </div>
+      </div>
+    `:''}
+  `;
+}
+
+async function addPhotos(input) {
+  for(const f of input.files) {
+    try {
+      let src=await new Promise((res,rej)=>{ let r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); });
+      let im=new Image(); im.src=src; await im.decode();
+      let c=document.createElement('canvas');
+      let scale=Math.min(1,1000/Math.max(im.width,im.height));
+      c.width=im.width*scale; c.height=im.height*scale;
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      db.photos.push({month, date:`${activeYear}-${String(month+1).padStart(2,'0')}-01`, src:c.toDataURL('image/jpeg',0.72)});
+      await save();
+    } catch(e) { alert('تعذر إضافة الصورة'); }
+  }
+  render();
+}
+function removePhoto(i) { if(confirm('حذف الصورة؟')){ db.photos.splice(i,1); save(); render(); } }
+
+function moneyEval(income, out) {
+  const net = income - out;
+  const rate = income > 0 ? Math.round((net / income) * 100) : 0;
+  if (income === 0 && out === 0) return { text: 'لا توجد بيانات مسجلة بعد', color: '#65768c' };
+  if (net < 0) return { text: `تجاوزتي الدخل بـ ${Math.abs(net)} د.إ`, color: '#b91c1c' };
+  if (rate >= 30) return { text: `ممتاز! نسبة ادخارك ${rate}%`, color: '#15803d' };
+  if (rate >= 15) return { text: `جيد جداً! نسبة ادخارك ${rate}%`, color: '#0369a1' };
+  return { text: `مقبول (ادخار ${rate}%) — حاولي تخفيف المصاريف`, color: '#b45309' };
+}
+
+function finance() {
+  const all = db.money || [];
+  const dayItems = all.filter(x => x.date === date);
+  const dIn = dayItems.filter(x => x.type === 'دخل').reduce((s, x) => s + x.amount, 0);
+  const dOut = dayItems.filter(x => x.type === 'مصروف').reduce((s, x) => s + x.amount, 0);
+
+  const mPrefix = date.slice(0, 7);
+  const mItems = all.filter(x => (x.date || '').startsWith(mPrefix));
+  const mIn = mItems.filter(x => x.type === 'دخل').reduce((s, x) => s + x.amount, 0);
+  const mOut = mItems.filter(x => x.type === 'مصروف').reduce((s, x) => s + x.amount, 0);
+  const mEval = moneyEval(mIn, mOut);
+
+  const yPrefix = date.slice(0, 4);
+  const yItems = all.filter(x => (x.date || '').startsWith(yPrefix));
+  const yIn = yItems.filter(x => x.type === 'دخل').reduce((s, x) => s + x.amount, 0);
+  const yOut = yItems.filter(x => x.type === 'مصروف').reduce((s, x) => s + x.amount, 0);
+  const yEval = moneyEval(yIn, yOut);
+
+  const monthlyRows = months.map((name, i) => {
+    const p = `${yPrefix}-${String(i + 1).padStart(2, '0')}`;
+    const list = yItems.filter(x => (x.date || '').startsWith(p));
+    const inc = list.filter(x => x.type === 'دخل').reduce((s, x) => s + x.amount, 0);
+    const exp = list.filter(x => x.type === 'مصروف').reduce((s, x) => s + x.amount, 0);
+    const net = inc - exp;
+    return `
+      <div class="line">
+        <b>${name}</b>
+        <span>دخل: ${inc} | صرف: ${exp} | الصافي: <b style="color:${net < 0 ? '#b91c1c' : '#15803d'}">${net} د.إ</b></span>
+      </div>`;
+  }).join('');
+
+  return `
+    ${dateInput()}
+    <div class="card">
+      <h2>💰 الدخل والمصروف اليومي (${date})</h2>
+      <div class="grid">
+        <div class="card"><small>دخل اليوم</small><div class="big">${dIn} د.إ</div></div>
+        <div class="card"><small>صرف اليوم</small><div class="big">${dOut} د.إ</div></div>
+        <div class="card"><small>صافي اليوم</small><div class="big">${dIn - dOut} د.إ</div></div>
+      </div>
+      <form class="field" onsubmit="addMoney(event)">
+        <select name="type"><option>دخل</option><option>مصروف</option></select>
+        <input name="amount" type="number" min="0.01" step="0.01" required placeholder="المبلغ">
+        <input name="desc" required placeholder="المصدر أو الوصف">
+        <button>تسجيل في ${date}</button>
+      </form>
+      ${dayItems.length ? dayItems.map(x => {
+        const idx = all.indexOf(x);
+        return `<div class="line"><span>${esc(x.type)} · ${esc(x.desc)} · <b>${x.amount} د.إ</b></span><button class="alt" onclick="if(confirm('حذف العملية؟')){db.money.splice(${idx},1);save();render()}">حذف</button></div>`;
+      }).join('') : '<p class="note">لا توجد عمليات مسجلة لهذا اليوم.</p>'}
+    </div>
+    <div class="card">
+      <h2>📅 التقييم الشهري — ${months[month]} ${yPrefix}</h2>
+      <p>الدخل: <b>${mIn} د.إ</b> · المصاريف: <b>${mOut} د.إ</b> · الصافي: <b>${mIn - mOut} د.إ</b></p>
+      ${bar(mIn > 0 ? Math.max(0, mIn - mOut) : 0, mIn || 1)}
+      <p><b style="color:${mEval.color}">التقييم: ${mEval.text}</b></p>
+    </div>
+    <div class="card">
+      <h2>📊 التقييم السنوي — ${yPrefix}</h2>
+      <p>إجمالي الدخل: <b>${yIn} د.إ</b> · إجمالي المصاريف: <b>${yOut} د.إ</b> · الصافي السنوي: <b>${yIn - yOut} د.إ</b></p>
+      <p><b style="color:${yEval.color}">التقييم السنوي: ${yEval.text}</b></p>
+      ${monthlyRows}
+    </div>
+  `;
+}
+
+function addMoney(e) {
+  e.preventDefault();
+  let f=e.target;
+  db.money.push({type:f.type.value, amount:Number(f.amount.value), desc:f.desc.value, date});
+  save(); render();
+}
+
+function stats() {
+  let entries=Object.entries(db.days);
+  let water=entries.reduce((s,[,d])=>s+(d.water||0),0);
+  let english=entries.reduce((s,[,d])=>s+(d.english||0),0);
+  let ib=entries.reduce((s,[,d])=>s+(d.ibrahim||0),0);
+  return `
+    <div class="card">
+      <h2>📊 إحصائيات ${activeYear}</h2>
+      <div class="grid">
+        ${[
+          ['أيام التسجيل',entries.length],
+          ['أكواب الماي',water],
+          ['دقائق الإنجليزي',english],
+          ['الصلاة الإبراهيمية',ib],
+          ['أيام التمرين',entries.filter(([,d])=>d.exercise).length],
+          ['أيام اليوميات',entries.filter(([,d])=>d.journal?.trim()).length]
+        ].map(([a,b])=>`<div class="card"><small>${a}</small><div class="big">${b}</div></div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function archivePage() {
+  const years = ['2026','2027','2028'];
+  return `
+    <div class="card">
+      <h2>🗂️ أرشيف السنوات</h2>
+      <p class="note">التبديل بين السنوات يحفظ بيانات كل سنة بشكل مستقل في IndexedDB.</p>
+      <div class="grid">
+        ${years.map(y => {
+          const d = archive[y] || makeEmptyDb();
+          const daysCount = Object.keys(d.days || {}).length;
+          const inc = (d.money || []).filter(x=>x.type==='دخل').reduce((s,x)=>s+x.amount,0);
+          const out = (d.money || []).filter(x=>x.type==='مصروف').reduce((s,x)=>s+x.amount,0);
+          return `
+            <div class="card">
+              <h3>سنة ${y}</h3>
+              <p>أيام مسجلة: <b>${daysCount}</b> · صور: <b>${(d.photos||[]).length}</b></p>
+              <p>الصافي المالي: <b>${inc - out} د.إ</b></p>
+              <button class="${y===activeYear?'':'alt'}" onclick="loadYear('${y}')">${y===activeYear?'السنة النشطة':'فتح السنة'}</button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function settings() {
+  return `
+    <div class="card">
+      <h2>⚙️ الإعدادات والنسخ الاحتياطي</h2>
+      <form onsubmit="event.preventDefault();db.settings.water=Number(this.water.value);db.settings.ibrahim=Number(this.ib.value);save();render()">
+        <div class="field">
+          <label>هدف أكواب الماي <input name="water" type="number" min="1" max="30" value="${db.settings.water}"></label>
+          <label>هدف الصلاة الإبراهيمية <input name="ib" type="number" min="1" value="${db.settings.ibrahim}"></label>
+        </div>
+        <button>حفظ</button>
+      </form>
+      <hr>
+      <h3>التذكيرات اليومية</h3>
+      <p class="note">تظهر التذكيرات داخل التطبيق عند بقائه مفتوحاً.</p>
+      <form class="field" onsubmit="addReminder(event)">
+        <input name="msg" required placeholder="مثلاً: ادرسي إنجليزي">
+        <input name="time" type="time" required>
+        <button>إضافة</button>
+      </form>
+      ${db.reminders.map((r,i)=>`
+        <div class="line">
+          <label class="check"><input type="checkbox" ${r.enabled!==false?'checked':''} onchange="db.reminders[${i}].enabled=this.checked;save()"> ${esc(r.time)} · ${esc(r.msg)}</label>
+          <div style="display:flex;gap:6px">
+            <button class="alt" onclick="triggerReminder(${i})">تجربة</button>
+            <button class="alt" onclick="db.reminders.splice(${i},1);save();render()">حذف</button>
+          </div>
+        </div>
+      `).join('')}
+      <hr>
+      <h3>البيانات</h3>
+      <div class="field">
+        <button onclick="exportData()">تنزيل نسخة احتياطية</button>
+        <label>استرجاع نسخة <input type="file" accept=".json" onchange="importData(this)"></label>
+      </div>
+    </div>
+  `;
+}
+
+function addReminder(e) { e.preventDefault(); db.reminders.push({msg:e.target.msg.value, time:e.target.time.value, enabled:true}); save(); render(); }
+function triggerReminder(i) { const r = db.reminders[i]; if (!r) return; showToast('🔔 ' + r.msg); }
+
+function exportData() {
+  let blob=new Blob([JSON.stringify({year:activeYear,data:db})],{type:'application/json'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`planner-backup-${activeYear}.json`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+async function importData(input) {
+  try {
+    let obj=JSON.parse(await input.files[0].text());
+    let payload = obj.data && obj.data.days ? obj.data : obj;
+    if(!payload.days||!payload.goals||!payload.settings) throw Error();
+    if(confirm('استبدال البيانات الحالية بالنسخة الاحتياطية؟')) {
+      db={...makeEmptyDb(),...payload};
+      await save(); render();
+    }
+  } catch(e) { alert('الملف غير صالح'); }
+}
+
+function render() {
+  document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="${t===tab?'active':''}" onclick="go('${t}')">${t}</button>`).join('');
+  let h='';
+  if(tab==='الرئيسية') {
+    let a=allGoals();
+    h=`
+      <div class="hero">
+        <small>${activeYear} • MY GROWTH YEAR</small>
+        <h2>أهلاً بك في سنة أهدافك 💙</h2>
+        <p>My year of growth, wealth, discipline and becoming the best version of myself.</p>
+        ${bar(a.filter(g=>db.goals[g.id]).length,a.length)}
+        <small>${a.filter(g=>db.goals[g.id]).length} / ${a.length} هدف مكتمل</small>
+      </div>
+      <div class="field">
+        <button onclick="go('اليوم')">افتحي يومي</button>
+        <button class="alt" onclick="go('الشهر')">أهداف الشهر</button>
+        <button class="alt" onclick="go('الأسبوع')">أهداف الأسبوع</button>
+      </div>
+      ${dateInput()}${daily()}
+    `;
+  }
+  if(tab==='اليوم') h=dateInput()+daily()+tasks('day')+journal()+`<div class="field"><button onclick="go('الحديقة')">افتحي الحديقة 🌷</button></div>`;
+  if(tab==='الأسبوع') h=dateInput()+`<div class="card"><h2>أسبوع ${wkey()}</h2><p>اختاري تاريخاً من الأسبوع لعرض مهامه.</p></div>`+tasks('week');
+  if(tab==='الشهر') h=`<div class="card"><h2>التخطيط الشهري</h2><div class="monthgrid">${months.map((m,i)=>`<button onclick="setMonth(${i})">${m}</button>`).join('')}</div></div><h2>${months[month]} ${activeYear}</h2>${tasks('month')}<div class="card"><h3>ملاحظات الشهر</h3><textarea oninput="mdata().notes=this.value;save()">${esc(mdata().notes)}</textarea></div>`;
+  if(tab==='الأهداف') h=goalPage();
+  if(tab==='الحديقة') h=dateInput()+garden();
+  if(tab==='اليوميات') h=dateInput()+journal()+`<div class="card"><h3>اليوميات السابقة</h3>${Object.entries(db.days).filter(([,d])=>d.journal?.trim()).sort().reverse().map(([k])=>`<div class="line"><button class="alt" onclick="setDate('${k}');go('اليوميات')">${k}</button></div>`).join('')}</div>`;
+  if(tab==='الألبومات') h=albums();
+  if(tab==='المالية') h=finance();
+  if(tab==='الإحصائيات') h=stats();
+  if(tab==='الأرشيف') h=archivePage();
+  if(tab==='الإعدادات') h=settings();
+  document.getElementById('main').innerHTML=h;
+}
+
+let fired=new Set();
+setInterval(()=>{
+  let d=new Date(), k=iso(d), t=d.toTimeString().slice(0,5);
+  db.reminders.forEach((r,i)=>{
+    if (r.enabled === false) return;
+    let id=k+'-'+i;
+    if(r.time===t && !fired.has(id)) { fired.add(id); showToast('🔔 '+r.msg); }
+  });
+},15000);
+
+(async function init(){
+  for (const y of ['2026','2027','2028']) {
+    const d = await idbGet('year_' + y);
+    if (d) archive[y] = d;
+  }
+  await loadYear(activeYear);
+})();
+</script>
+</body>
+</html>
